@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вход в аккаунт</title>
+<meta name="claude:search" content="Страница авторизации с формами входа и регистрации. Проверяет поля, показывает ошибки, хранит учётные записи в браузере и открывает личный экран после входа. Похожа на типичное окно логина сайта.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#ffc93c; --card:#fffdf7; --ink:#1b1b1f; --muted:#55525e; --line:#1b1b1f;
+  --accent:#ff3d81; --accent-ink:#ffffff; --side:#1b1b1f; --side-ink:#ffc93c;
+  --err:#c1121f; --ok:#0b7a3b; --field:#ffffff; --shadow:#1b1b1f;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1530; --card:#2a2144; --ink:#f6f1ff; --muted:#b9aed6; --line:#ffd23f;
+    --accent:#ffd23f; --accent-ink:#1c1530; --side:#ffd23f; --side-ink:#1c1530;
+    --err:#ff8a8a; --ok:#6ee7a0; --field:#1c1530; --shadow:#ffd23f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1530; --card:#2a2144; --ink:#f6f1ff; --muted:#b9aed6; --line:#ffd23f;
+  --accent:#ffd23f; --accent-ink:#1c1530; --side:#ffd23f; --side-ink:#1c1530;
+  --err:#ff8a8a; --ok:#6ee7a0; --field:#1c1530; --shadow:#ffd23f; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; display:grid; place-items:center; padding:20px;
+  background:var(--bg); color:var(--ink);
+  font:16px/1.5 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.card{
+  width:100%; max-width:780px; display:grid; grid-template-columns:5fr 6fr;
+  background:var(--card); border:3px solid var(--line); border-radius:6px;
+  box-shadow:10px 10px 0 var(--shadow); overflow:hidden;
+}
+.side{background:var(--side); color:var(--side-ink); padding:32px 28px; display:flex; flex-direction:column; justify-content:space-between; gap:24px}
+.side .big{font-size:2.6rem; line-height:1.02; font-weight:700; margin:0; letter-spacing:-.02em}
+.side p{margin:0; font-size:.95rem; opacity:.9}
+.dots{display:flex; gap:8px}
+.dots i{width:14px; height:14px; border-radius:50%; background:var(--accent); display:block}
+.dots i:nth-child(2){background:var(--side-ink); opacity:.5}
+.dots i:nth-child(3){background:transparent; border:2px solid var(--side-ink)}
+.pane{padding:32px 30px}
+h1{font-size:1.5rem; line-height:1.2; margin:0 0 4px; font-weight:700}
+.sub{margin:0 0 20px; color:var(--muted)}
+.tabs{display:flex; gap:0; margin-bottom:22px; border:3px solid var(--line); border-radius:6px; overflow:hidden}
+.tabs button{flex:1; border:0; background:var(--field); color:var(--ink); font:inherit; font-weight:700; padding:9px; cursor:pointer}
+.tabs button+button{border-left:3px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
+label{display:block; font-weight:700; margin:0 0 6px; font-size:.92rem}
+.field{margin-bottom:14px}
+.input{position:relative}
+input[type=email],input[type=password],input[type=text]{
+  width:100%; padding:11px 12px; font:inherit; color:var(--ink);
+  background:var(--field); border:3px solid var(--line); border-radius:4px;
+}
+input[type=checkbox]{accent-color:var(--accent); width:18px; height:18px}
+input:focus-visible,button:focus-visible{outline:3px dashed var(--accent); outline-offset:3px}
+input[aria-invalid="true"]{border-color:var(--err)}
+.toggle{position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--ink); font:inherit; font-size:.85rem; font-weight:700; text-decoration:underline; padding:6px 8px; cursor:pointer}
+.msg{min-height:1.2em; margin:5px 0 0; font-size:.85rem; font-weight:500; color:var(--err)}
+.row{display:flex; align-items:center; margin:2px 0 18px; font-size:.9rem}
+.row label{display:flex; align-items:center; gap:8px; margin:0; font-weight:500}
+.btn{width:100%; padding:12px; font:inherit; font-weight:700; color:var(--accent-ink); background:var(--accent); border:3px solid var(--line); border-radius:4px; box-shadow:4px 4px 0 var(--line); cursor:pointer}
+.btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--line)}
+.btn:disabled{opacity:.6; cursor:wait}
+.btn.ghost{background:var(--field); color:var(--ink); margin-top:18px}
+.status{margin:14px 0 0; font-size:.9rem; font-weight:500; color:var(--err); min-height:1.3em}
+.status.ok{color:var(--ok)}
+.hint{margin:16px 0 0; padding:10px 12px; border:2px dashed var(--line); border-radius:4px; font-size:.85rem; color:var(--muted)}
+.avatar{width:56px; height:56px; border-radius:6px; border:3px solid var(--line); background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-size:1.5rem; font-weight:700; margin-bottom:14px; box-shadow:4px 4px 0 var(--line)}
+.top{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:16px; margin-bottom:22px; border-bottom:3px solid var(--line)}
+.brand{font-size:1.1rem; margin-right:auto}
+#nav{display:flex; gap:6px; flex-wrap:wrap}
+#nav button{font:inherit; font-weight:700; color:var(--ink); background:var(--field); border:3px solid var(--line); border-radius:4px; padding:6px 12px; cursor:pointer}
+#nav button[aria-current="true"]{background:var(--accent); color:var(--accent-ink)}
+.btn.small{width:auto; padding:6px 12px; margin:0; box-shadow:none}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px}
+.stat{border:3px solid var(--line); border-radius:4px; padding:12px; background:var(--field)}
+.stat b{display:block; font-size:1.8rem; line-height:1.1}
+.stat span{font-size:.85rem; color:var(--muted)}
+.add{display:flex; gap:10px; margin-bottom:16px}
+.add .btn{width:auto; padding:10px 16px; white-space:nowrap}
+.tasks{list-style:none; margin:0 0 12px; padding:0; display:grid; gap:8px}
+.tasks li{display:flex; align-items:center; gap:10px; border:3px solid var(--line); border-radius:4px; padding:8px 10px; background:var(--field)}
+.tasks li.done span{text-decoration:line-through; color:var(--muted)}
+.tasks span{flex:1; overflow-wrap:anywhere}
+.tasks .del{border:0; background:none; color:var(--err); font:inherit; font-weight:700; cursor:pointer; padding:4px 6px}
+.app .side{display:none}
+.app .card{grid-template-columns:1fr; max-width:820px}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  .card{grid-template-columns:1fr; box-shadow:6px 6px 0 var(--shadow)}
+  .side{padding:20px 24px; flex-direction:row; align-items:center}
+  .side .big{font-size:1.6rem} .side p{display:none}
+  .pane{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <aside class="side">
+    <h2 class="big">Рады вас видеть</h2>
+    <p>Один аккаунт для всех ваших дел. Войдите или создайте новый за минуту.</p>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </aside>
+  <div class="pane">
+
+  <section id="auth">
+    <h1 id="title">С возвращением</h1>
+    <p class="sub" id="subtitle">Войдите, чтобы продолжить.</p>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-login" aria-selected="true">Вход</button>
+      <button role="tab" id="tab-reg" aria-selected="false">Регистрация</button>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="field" id="nameField" hidden>
+        <label for="name">Имя</label>
+        <input id="name" type="text" autocomplete="name">
+        <p class="msg" id="nameErr"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Эл. почта</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <p class="msg" id="emailErr"></p>
+      </div>
+
+      <div class="field">
+        <label for="pass">Пароль</label>
+        <div class="input">
+          <input id="pass" type="password" autocomplete="current-password">
+          <button type="button" class="toggle" id="toggle">Показать</button>
+        </div>
+        <p class="msg" id="passErr"></p>
+      </div>
+
+      <div class="field" id="confirmField" hidden>
+        <label for="confirm">Повторите пароль</label>
+        <input id="confirm" type="password" autocomplete="new-password">
+        <p class="msg" id="confirmErr"></p>
+      </div>
+
+      <div class="row" id="rememberRow">
+        <label><input type="checkbox" id="remember"> Запомнить меня</label>
+      </div>
+
+      <button class="btn" id="submit" type="submit">Войти</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="hint">Демо-аккаунт: <strong>demo@example.com</strong> / <strong>demo1234</strong>. Данные хранятся только в вашем браузере.</p>
+  </section>
+
+  <section id="welcome" hidden>
+    <header class="top">
+      <strong class="brand">Мой кабинет</strong>
+      <nav id="nav" aria-label="Разделы">
+        <button type="button" data-page="home">Главная</button>
+        <button type="button" data-page="tasks">Задачи</button>
+        <button type="button" data-page="profile">Профиль</button>
+      </nav>
+      <button class="btn ghost small" id="logout" type="button">Выйти</button>
+    </header>
+
+    <div class="pg" id="pg-home">
+      <h1 id="hello">Привет!</h1>
+      <p class="sub" id="today"></p>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>всего задач</span></div>
+        <div class="stat"><b id="stDone">0</b><span>выполнено</span></div>
+        <div class="stat"><b id="stLeft">0</b><span>осталось</span></div>
+      </div>
+      <p class="hint">Здесь вы ведёте личный список дел. Откройте раздел «Задачи», чтобы добавить первую.</p>
+      <button class="btn" type="button" data-go="tasks">Перейти к задачам</button>
+    </div>
+
+    <div class="pg" id="pg-tasks" hidden>
+      <h1>Мои задачи</h1>
+      <p class="sub">Список сохраняется в вашем браузере для этого аккаунта.</p>
+      <form class="add" id="taskForm" novalidate>
+        <input id="taskText" type="text" placeholder="Что нужно сделать?" aria-label="Новая задача" maxlength="120">
+        <button class="btn" type="submit">Добавить</button>
+      </form>
+      <ul class="tasks" id="taskList"></ul>
+      <p class="sub" id="taskEmpty" hidden>Задач пока нет. Добавьте первую выше.</p>
+    </div>
+
+    <div class="pg" id="pg-profile" hidden>
+      <h1>Профиль</h1>
+      <p class="sub">Почта: <strong id="pemail"></strong></p>
+      <form id="profileForm" novalidate>
+        <div class="field">
+          <label for="pname">Имя</label>
+          <input id="pname" type="text" autocomplete="name">
+          <p class="msg" id="pnameMsg" role="status"></p>
+        </div>
+        <button class="btn" type="submit">Сохранить имя</button>
+      </form>
+    </div>
+  </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var USERS_KEY="auth_demo_users", SESSION_KEY="auth_demo_session";
+  var memory={}; // запасное хранилище, если localStorage недоступен
+
+  function read(store,key){
+    try{ var v=store.getItem(key); return v?JSON.parse(v):null; }catch(e){ return memory[key]||null; }
+  }
+  function write(store,key,val){
+    try{ store.setItem(key,JSON.stringify(val)); }catch(e){ memory[key]=val; }
+  }
+  function remove(store,key){
+    try{ store.removeItem(key); }catch(e){} delete memory[key];
+  }
+  var ls,ss;
+  try{ ls=window.localStorage; ss=window.sessionStorage; }catch(e){ ls=ss=null; }
+  function L(){ return ls||{getItem:function(k){return memory[k]?JSON.stringify(memory[k]):null},setItem:function(k,v){memory[k]=JSON.parse(v)},removeItem:function(){}}; }
+  function S(){ return ss||L(); }
+
+  var $=function(id){return document.getElementById(id)};
+  var mode="login";
+
+  async function hash(pw,salt){
+    var data=new TextEncoder().encode(salt+":"+pw);
+    if(window.crypto&&crypto.subtle){
+      var buf=await crypto.subtle.digest("SHA-256",data);
+      return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+    }
+    var h=0; for(var i=0;i<data.length;i++){ h=(h*31+data[i])|0; } return "x"+h;
+  }
+  function randomSalt(){
+    var a=new Uint8Array(8);
+    if(window.crypto&&crypto.getRandomValues){ crypto.getRandomValues(a); } else { for(var i=0;i<8;i++)a[i]=Math.random()*256; }
+    return Array.from(a).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  }
+
+  async function users(){
+    var u=read(L(),USERS_KEY);
+    if(!u){
+      var salt="demo";
+      u={"demo@example.com":{name:"Демо",salt:salt,hash:await hash("demo1234",salt)}};
+      write(L(),USERS_KEY,u);
+    }
+    return u;
+  }
+
+  function setMode(m){
+    mode=m;
+    var reg=m==="reg";
+    $("tab-login").setAttribute("aria-selected",String(!reg));
+    $("tab-reg").setAttribute("aria-selected",String(reg));
+    $("nameField").hidden=!reg;
+    $("confirmField").hidden=!reg;
+    $("confirm").value="";
+    $("rememberRow").hidden=reg;
+    $("title").textContent=reg?"Создайте аккаунт":"С возвращением";
+    $("subtitle").textContent=reg?"Это займёт меньше минуты.":"Войдите, чтобы продолжить.";
+    $("submit").textContent=reg?"Создать аккаунт":"Войти";
+    $("pass").autocomplete=reg?"new-password":"current-password";
+    clearErrors();
+  }
+  function clearErrors(){
+    ["nameErr","emailErr","passErr","confirmErr"].forEach(function(id){$(id).textContent=""});
+    ["name","email","pass","confirm"].forEach(function(id){$(id).removeAttribute("aria-invalid")});
+    status("");
+  }
+  function fieldError(id,text){
+    $(id).setAttribute("aria-invalid","true");
+    $(id+"Err").textContent=text;
+  }
+  function status(text,ok){
+    var s=$("status"); s.textContent=text; s.className="status"+(ok?" ok":"");
+  }
+
+  function validate(){
+    clearErrors();
+    var ok=true;
+    var email=$("email").value.trim(), pass=$("pass").value;
+    if(mode==="reg" && $("name").value.trim().length<2){ fieldError("name","Введите имя (минимум 2 символа)."); ok=false; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fieldError("email","Введите адрес в формате name@example.com."); ok=false; }
+    if(!pass){ fieldError("pass","Введите пароль."); ok=false; }
+    else if(mode==="reg" && (pass.length<8 || !/\d/.test(pass) || !/[A-Za-zА-Яа-я]/.test(pass))){
+      fieldError("pass","Нужно минимум 8 символов, с буквами и цифрами."); ok=false;
+    }
+    if(mode==="reg" && pass){
+      var c=$("confirm").value;
+      if(!c){ fieldError("confirm","Повторите пароль в этом поле."); ok=false; }
+      else if(c!==pass){ fieldError("confirm","Пароли не совпадают. Введите тот же пароль, что и выше."); ok=false; }
+    }
+    return ok;
+  }
+
+  async function submit(e){
+    e.preventDefault();
+    if(!validate()) return;
+    var btn=$("submit"); btn.disabled=true;
+    var email=$("email").value.trim().toLowerCase(), pass=$("pass").value;
+    try{
+      var all=await users();
+      if(mode==="reg"){
+        if(all[email]){ fieldError("email","Этот адрес уже зарегистрирован. Попробуйте войти."); return; }
+        var salt=randomSalt();
+        all[email]={name:$("name").value.trim(),salt:salt,hash:await hash(pass,salt)};
+        write(L(),USERS_KEY,all);
+        login(email,all[email].name,true);
+      }else{
+        var u=all[email];
+        if(!u || (await hash(pass,u.salt))!==u.hash){
+          status("Неверная почта или пароль. Проверьте данные и повторите."); return;
+        }
+        login(email,u.name,$("remember").checked);
+      }
+    }finally{ btn.disabled=false; }
+  }
+
+  function login(email,name,remember){
+    var session={email:email,name:name};
+    remove(L(),SESSION_KEY); remove(S(),SESSION_KEY);
+    write(remember?L():S(),SESSION_KEY,session);
+    showWelcome(session);
+  }
+  var cur=null;
+  function tkey(){ return "auth_demo_tasks:"+cur.email; }
+  function getTasks(){ return read(L(),tkey())||[]; }
+  function saveTasks(t){ write(L(),tkey(),t); }
+
+  function showPage(name){
+    Array.prototype.forEach.call(document.querySelectorAll(".pg"),function(p){ p.hidden=p.id!=="pg-"+name; });
+    Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+      b.setAttribute("aria-current",String(b.getAttribute("data-page")===name));
+    });
+    if(name==="home") renderHome();
+    if(name==="tasks") renderTasks();
+    if(name==="profile"){ $("pname").value=cur.name; $("pemail").textContent=cur.email; $("pnameMsg").textContent=""; }
+  }
+  function renderHome(){
+    var t=getTasks(), done=t.filter(function(x){return x.done}).length;
+    $("hello").textContent="Привет, "+cur.name+"!";
+    $("today").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+    $("stTotal").textContent=t.length; $("stDone").textContent=done; $("stLeft").textContent=t.length-done;
+  }
+  function renderTasks(){
+    var t=getTasks(), ul=$("taskList"); ul.innerHTML="";
+    $("taskEmpty").hidden=t.length>0;
+    t.forEach(function(task,i){
+      var li=document.createElement("li"); if(task.done) li.className="done";
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=task.done;
+      cb.setAttribute("aria-label","Выполнено");
+      cb.onchange=function(){ var a=getTasks(); a[i].done=cb.checked; saveTasks(a); renderTasks(); };
+      var sp=document.createElement("span"); sp.textContent=task.text;
+      var d=document.createElement("button"); d.type="button"; d.className="del"; d.textContent="Удалить";
+      d.onclick=function(){ var a=getTasks(); a.splice(i,1); saveTasks(a); renderTasks(); };
+      li.appendChild(cb); li.appendChild(sp); li.appendChild(d); ul.appendChild(li);
+    });
+  }
+  function showWelcome(s){
+    cur=s; document.body.classList.add("app");
+    $("auth").hidden=true; $("welcome").hidden=false;
+    showPage("home");
+  }
+  function logout(){
+    remove(L(),SESSION_KEY); remove(S(),SESSION_KEY); cur=null;
+    document.body.classList.remove("app");
+    $("welcome").hidden=true; $("auth").hidden=false;
+    $("form").reset(); setMode("login");
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.onclick=function(){ showPage(b.getAttribute("data-page")); };
+  });
+  document.querySelector("[data-go]").onclick=function(){ showPage(this.getAttribute("data-go")); };
+  $("taskForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=$("taskText").value.trim(); if(!v){ $("taskText").focus(); return; }
+    var a=getTasks(); a.push({text:v,done:false}); saveTasks(a);
+    $("taskText").value=""; renderTasks();
+  });
+  $("profileForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var n=$("pname").value.trim(), m=$("pnameMsg");
+    if(n.length<2){ m.style.color="var(--err)"; m.textContent="Введите имя (минимум 2 символа)."; return; }
+    var all=await users(); if(all[cur.email]){ all[cur.email].name=n; write(L(),USERS_KEY,all); }
+    cur.name=n;
+    var store=read(S(),SESSION_KEY)?S():L(); write(store,SESSION_KEY,cur);
+    m.style.color="var(--ok)"; m.textContent="Имя сохранено.";
+  });
+
+  $("tab-login").onclick=function(){setMode("login")};
+  $("tab-reg").onclick=function(){setMode("reg")};
+  $("form").addEventListener("submit",submit);
+  $("logout").onclick=logout;
+  $("toggle").onclick=function(){
+    var p=$("pass"), show=p.type==="password";
+    p.type=show?"text":"password";
+    $("confirm").type=p.type;
+    this.textContent=show?"Скрыть":"Показать";
+  };
+
+  var existing=read(S(),SESSION_KEY)||read(L(),SESSION_KEY);
+  if(existing) showWelcome(existing);
+})();
+</script>
+</body>
+</html>
