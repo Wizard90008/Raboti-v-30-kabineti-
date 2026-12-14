@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Домишко для старчишки </title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f7f2; --card:#ffffff; --ink:#1d2a24; --muted:#4f5f57; --line:#d3ddd5;
+  --accent:#2b6b5a; --accent-ink:#ffffff; --soft:#e3efe8; --warm:#f6e7c8; --err:#b3261e; --ok:#1c7a45;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101a16; --card:#17241f; --ink:#edf4ef; --muted:#a9bdb2; --line:#2c3f37;
+    --accent:#7fcab4; --accent-ink:#0f1a16; --soft:#1e3128; --warm:#3a3220; --err:#ff9a92; --ok:#7be0a6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101a16; --card:#17241f; --ink:#edf4ef; --muted:#a9bdb2; --line:#2c3f37;
+  --accent:#7fcab4; --accent-ink:#0f1a16; --soft:#1e3128; --warm:#3a3220; --err:#ff9a92; --ok:#7be0a6; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 "Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{font-family:"Lora",Georgia,"Times New Roman",serif; line-height:1.2; margin:0 0 12px}
+h1{font-size:2.3rem} h2{font-size:1.6rem} h3{font-size:1.2rem}
+p{margin:0 0 12px}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px}
+header.site{background:var(--card); border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-top:12px; padding-bottom:12px}
+.logo{font-family:"Lora",Georgia,serif; font-weight:700; font-size:1.3rem; margin-right:auto; color:var(--accent)}
+nav{display:flex; gap:4px; flex-wrap:wrap}
+nav button,.linkbtn{font:inherit; font-weight:600; color:var(--ink); background:none; border:0; padding:8px 12px; border-radius:8px; cursor:pointer}
+nav button[aria-current="true"]{background:var(--soft); color:var(--accent)}
+.btn{display:inline-block; font:inherit; font-weight:700; color:var(--accent-ink); background:var(--accent); border:0; border-radius:10px; padding:12px 22px; cursor:pointer}
+.btn.alt{background:var(--soft); color:var(--accent)}
+.btn:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+main{padding:28px 0 48px}
+.hero{background:var(--soft); border-radius:18px; padding:36px 28px; margin-bottom:24px}
+.hero p{font-size:1.15rem; max-width:620px}
+.hero .btns{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin:16px 0 24px}
+.box{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px}
+.box.warm{background:var(--warm)}
+.num{font-family:"Lora",Georgia,serif; font-size:2rem; font-weight:700; color:var(--accent); display:block; line-height:1.1}
+.note{font-size:.9rem; color:var(--muted)}
+ul.plain{margin:0 0 12px; padding-left:20px}
+details{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:10px}
+summary{cursor:pointer; font-weight:700}
+table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px}
+td,th{padding:10px 14px; text-align:left; border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.view[hidden]{display:none!important}
+[hidden]{display:none!important}
+
+
+
+
+/* рег. формы типо вход */
+
+.formbox{max-width:460px; margin:0 auto}
+.tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:20px; background:var(--soft); padding:5px; border-radius:12px}
+.tabs button{font:inherit; font-weight:700; border:0; background:none; color:var(--muted); padding:10px; border-radius:8px; cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink)}
+label{display:block; font-weight:600; margin:0 0 6px}
+.field{margin-bottom:16px}
+input[type=text],input[type=email],input[type=password],input[type=date],select{
+  width:100%; font:inherit; padding:12px 14px; color:var(--ink); background:var(--bg); border:2px solid var(--line); border-radius:10px}
+input[aria-invalid="true"]{border-color:var(--err)}
+.pw{position:relative}
+.pw .toggle{position:absolute; right:6px; top:50%; transform:translateY(-50%); font-size:.9rem; color:var(--accent); background:none; border:0; font-weight:700; padding:8px; cursor:pointer}
+.msg{margin:6px 0 0; font-size:.92rem; color:var(--err); min-height:1.2em}
+.status{margin-top:12px; color:var(--err); min-height:1.4em}
+.status.ok,.msg.ok{color:var(--ok)}
+.hint{background:var(--warm); border-radius:10px; padding:10px 14px; font-size:.95rem; margin-top:16px}
+.list{list-style:none; padding:0; margin:0; display:grid; gap:10px}
+.list li{display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px}
+.list li span{flex:1}
+.list .del{background:none; border:0; color:var(--err); font:inherit; font-weight:700; cursor:pointer}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+footer{border-top:1px solid var(--line); padding:20px 0; color:var(--muted); font-size:.92rem}
+@media (max-width:640px){ h1{font-size:1.8rem} .two{grid-template-columns:1fr} .hero{padding:26px 20px} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="logo">Домишко для старчишки</div>
+    <nav id="nav" aria-label="Разделы сайта" hidden>
+      <button type="button" data-view="home">Главная</button>
+      <button type="button" data-view="about">О доме</button>
+      <button type="button" data-view="services">Услуги</button>
+      <button type="button" data-view="prices">Проживание</button>
+      <button type="button" data-view="contacts">Контакты</button>
+      <button type="button" data-view="cabinet" id="navCabinet">Личный кабинет</button>
+    </nav>
+    <span id="userTag" class="note" hidden></span>
+    <button class="btn alt" id="logout" type="button" hidden style="padding:8px 16px">Выйти</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ГЛАВНАЯ -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <h1>Дом, где о ваших близких заботятся</h1>
+      <p>«» — пансионат для пожилых людей. Круглосуточный уход, внимательный персонал, домашняя атмосфера и спокойный распорядок дня.</p>
+      <div class="btns">
+        <button class="btn" type="button" data-view="cabinet">Записаться на посещение</button>
+        <button class="btn alt" type="button" data-view="about">Узнать о доме</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="box"><span class="num">24/7</span>Уход и наблюдение медицинской сестры</div>
+      <div class="box"><span class="num">4 раза</span>Сбалансированное питание в день, диетические столы</div>
+      <div class="box"><span class="num">1 : 4</span>Примерное число подопечных на одного сотрудника</div>
+    </div>
+    <h2>Что для нас важно</h2>
+    <div class="grid">
+      <div class="box"><h3>Уважение</h3><p>Каждый человек сохраняет привычки, вкусы и право на личное пространство.</p></div>
+      <div class="box"><h3>Безопасность</h3><p>Поручни, нескользящие полы, кнопка вызова персонала в каждой комнате.</p></div>
+      <div class="box"><h3>Связь с семьёй</h3><p>Родственники могут приходить в часы посещений и звонить в любое время.</p></div>
+    </div>
+    <p class="note">Это демонстрационный сайт: названия, цены и контакты вымышленные.</p>
+  </section>
+
+  <!-- О ДОМЕ -->
+  <section class="view" id="v-about" hidden>
+    <h1>О нашем доме</h1>
+    <p>Пансионат расположен в тихом зелёном районе, рядом сад с лавочками и дорожками для прогулок. Мы принимаем людей, которым нужна помощь в повседневной жизни, наблюдение врача или постоянный уход.</p>
+    <h2>Распорядок дня</h2>
+    <div class="scroll"><table>
+      <tr><th>Время</th><th>Что происходит</th></tr>
+      <tr><td>08:00</td><td>Подъём, утренний туалет, измерение давления</td></tr>
+      <tr><td>09:00</td><td>Завтрак</td></tr>
+      <tr><td>10:30</td><td>Лечебная гимнастика или прогулка в саду</td></tr>
+      <tr><td>13:00</td><td>Обед, затем тихий час</td></tr>
+      <tr><td>16:00</td><td>Полдник, кружки, чтение, настольные игры</td></tr>
+      <tr><td>18:30</td><td>Ужин</td></tr>
+      <tr><td>21:00</td><td>Вечерние процедуры, отбой</td></tr>
+    </table></div>
+    <h2 style="margin-top:24px">Частые вопросы</h2>
+    <details><summary>Можно ли навещать близких в любое время?</summary><p>Свободные посещения — ежедневно с 10:00 до 19:00. Вне этих часов можно договориться заранее. Записаться можно в личном кабинете.</p></details>
+    <details><summary>Что нужно для заселения?</summary><p>Как правило, нужны документы, удостоверяющие личность, медицинское заключение и договор. Точный перечень уточняйте у администратора.</p></details>
+    <details><summary>Можно ли привезти свои вещи?</summary><p>Да. Мы поощряем личные вещи: фотографии, плед, любимые книги, небольшую мебель по согласованию.</p></details>
+    <details><summary>Как мы узнаём о состоянии подопечного?</summary><p>Врач и медсестра ведут наблюдение, а координатор регулярно связывается с семьёй и сообщает о важных изменениях.</p></details>
+  </section>
+
+  <!-- УСЛУГИ -->
+  <section class="view" id="v-services" hidden>
+    <h1>Услуги и уход</h1>
+    <div class="grid">
+      <div class="box"><h3>Круглосуточный уход</h3><p>Помощь с гигиеной, одеванием, передвижением и приёмом пищи.</p></div>
+      <div class="box"><h3>Медицинское сопровождение</h3><p>Осмотр врача, контроль давления и сахара, выдача назначенных лекарств.</p></div>
+      <div class="box"><h3>Питание</h3><p>Домашняя кухня, диетические столы по назначению врача, питьевой режим.</p></div>
+      <div class="box"><h3>Реабилитация</h3><p>Лечебная физкультура, массаж, занятия по восстановлению подвижности.</p></div>
+      <div class="box"><h3>Досуг</h3><p>Музыка, рукоделие, чтение вслух, праздники, встречи с волонтёрами.</p></div>
+      <div class="box"><h3>Психологическая поддержка</h3><p>Беседы с психологом, помощь в адаптации на новом месте.</p></div>
+    </div>
+  </section>
+
+  <!-- ПРОЖИВАНИЕ -->
+  <section class="view" id="v-prices" hidden>
+    <h1>Проживание</h1>
+    <p>Стоимость включает проживание, питание и базовый уход. Цены ориентировочные и приведены для примера.</p>
+    <div class="scroll"><table>
+      <tr><th>Вариант</th><th>Описание</th><th>В месяц</th></tr>
+      <tr><td>Двухместная комната</td><td>Для активных подопечных</td><td>от 55 000 ₽</td></tr>
+      <tr><td>Одноместная комната</td><td>Отдельная комната с санузлом</td><td>от 80 000 ₽</td></tr>
+      <tr><td>Уход за лежачими</td><td>Усиленный уход и наблюдение</td><td>от 95 000 ₽</td></tr>
+    </table></div>
+    <div class="box warm" style="margin-top:20px"><p style="margin:0">Дополнительно оплачиваются парикмахер, платные анализы и индивидуальные занятия. Первое знакомство с домом бесплатное.</p></div>
+  </section>
+
+  <!-- КОНТАКТЫ -->
+  <section class="view" id="v-contacts" hidden>
+    <h1>Контакты</h1>
+    <div class="grid">
+      <div class="box"><h3>Адрес</h3><p>г. Астана, ул. Пушкина,Дом Колотушкинл (пример)</p></div>
+      <div class="box"><h3>Телефон</h3><p>+7 (000) 000-00-00 (пример)</p></div>
+      <div class="box"><h3>Часы посещений</h3><p>Ежедневно с 10:00 до 19:00</p></div>
+    </div>
+    <p>Чтобы приехать на экскурсию или навестить близкого, запишитесь в <button class="linkbtn" type="button" data-view="cabinet" style="color:var(--accent);text-decoration:underline;padding:0">личном кабинете</button>.</p>
+  </section>
+
+  <!-- ВХОД / РЕГИСТРАЦИЯ -->
+  <section class="view" id="v-auth" hidden>
+    <div class="formbox">
+      <h1 id="aTitle">Вход на сайт</h1>
+      <p class="note" id="aSub">Войдите, чтобы открыть сайт дома «Домишко для старчишки».</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabLogin" aria-selected="true" type="button">Вход</button>
+        <button role="tab" id="tabReg" aria-selected="false" type="button">Регистрация</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field" id="nameField" hidden>
+          <label for="name">Ваше имя</label>
+          <input id="name" type="text" autocomplete="name">
+          <p class="msg" id="nameErr"></p>
+        </div>
+        <div class="field">
+          <label for="uname">Эл. почта</label>
+          <input id="uname" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" autocapitalize="none" spellcheck="false">
+          <p class="msg" id="unameErr"></p>
+        </div>
+        <div class="field">
+          <label for="pass">Пароль</label>
+          <div class="pw">
+            <input id="pass" type="password" autocomplete="current-password">
+            <button type="button" class="toggle" id="toggle">Показать</button>
+          </div>
+          <p class="msg" id="passErr"></p>
+        </div>
+        <div class="field" id="confirmField" hidden>
+          <label for="confirm">Повторите пароль</label>
+          <input id="confirm" type="password" autocomplete="new-password">
+          <p class="msg" id="confirmErr"></p>
+        </div>
+        <button class="btn" id="submit" type="submit" style="width:100%">Войти</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="hint">Демо-аккаунт: <strong>family@example.com</strong> / <strong>demo1234</strong>. Данные хранятся только в вашем браузере.</div>
+    </div>
+  </section>
+
+  <!-- КАБИНЕТ -->
+  <section class="view" id="v-cabinet" hidden>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <h1 id="hello" style="margin:0;margin-right:auto">Здравствуйте!</h1>
+    </div>
+    <p class="sub note" id="who"></p>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="box">
+        <h2>Записаться на посещение</h2>
+        <form id="visitForm" novalidate>
+          <div class="field">
+            <label for="resident">К кому вы приедете</label>
+            <input id="resident" type="text" placeholder="Имя подопечного">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="vdate">Дата</label>
+              <input id="vdate" type="date">
+            </div>
+            <div class="field">
+              <label for="vtime">Время</label>
+              <select id="vtime">
+                <option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option><option>18:00</option>
+              </select>
+            </div>
+          </div>
+          <p class="msg" id="visitMsg" role="status"></p>
+          <button class="btn" type="submit">Записаться</button>
+        </form>
+      </div>
+      <div class="box">
+        <h2>Мои записи</h2>
+        <ul class="list" id="visitList"></ul>
+        <p class="note" id="visitEmpty">Записей пока нет.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap">© «Домишко для старчишки». Демонстрационный сайт, не является реальной организацией.</div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var USERS_KEY="care_users_v3", SESSION_KEY="care_session_v3";
+  var memory={}, ls=null, ss=null;
+  try{ ls=window.localStorage; ss=window.sessionStorage; }catch(e){}
+  var mem={getItem:function(k){return memory[k]===undefined?null:memory[k]},setItem:function(k,v){memory[k]=v},removeItem:function(k){delete memory[k]}};
+  function L(){return ls||mem} function S(){return ss||mem}
+  function read(st,k){ try{ var v=st.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+  function write(st,k,v){ try{ st.setItem(k,JSON.stringify(v)); }catch(e){ mem.setItem(k,JSON.stringify(v)); } }
+  function remove(st,k){ try{ st.removeItem(k); }catch(e){} mem.removeItem(k); }
+  var $=function(id){return document.getElementById(id)};
+  var cur=null, mode="login";
+
+  async function hash(pw,salt){
+    var data=new TextEncoder().encode(salt+":"+pw);
+    if(window.crypto&&crypto.subtle){
+      var b=await crypto.subtle.digest("SHA-256",data);
+      return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+    }
+    var h=0; for(var i=0;i<data.length;i++) h=(h*31+data[i])|0; return "x"+h;
+  }
+  function salt(){
+    var a=new Uint8Array(8);
+    if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(a); else for(var i=0;i<8;i++) a[i]=Math.random()*256;
+    return Array.from(a).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+  }
+  async function users(){
+    var u=read(L(),USERS_KEY);
+    if(!u){ u={"family@example.com":{name:"Анна",salt:"demo",hash:await hash("demo1234","demo")}}; write(L(),USERS_KEY,u); }
+    return u;
+  }
+
+
+
+
+  /* ---- навигейшн ---- */
+  var views=["home","about","services","prices","contacts","auth","cabinet"];
+  function show(name){
+    if(!cur) name="auth"; else if(name==="auth") name="home";
+    if(views.indexOf(name)<0) name="home";
+    $("nav").hidden=!cur; $("logout").hidden=!cur; $("userTag").hidden=!cur;
+    $("userTag").textContent=cur?"Здравствуйте, "+cur.name:"";
+    views.forEach(function(v){ $("v-"+v).hidden=(v!==name); });
+    var navName=(name==="auth")?"cabinet":name;
+    Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+      b.setAttribute("aria-current",String(b.getAttribute("data-view")===navName));
+    });
+    if(name==="cabinet") renderCabinet();
+    if(location.hash!=="#"+name){ try{ location.hash=name; }catch(e){} }
+    window.scrollTo(0,0);
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-view]"); if(t){ show(t.getAttribute("data-view")); }
+  });
+  window.addEventListener("hashchange",function(){ show(location.hash.slice(1)||"home"); });
+
+
+
+
+
+
+  /* ---- loginion / registretion ---- */
+  function setMode(m){
+    mode=m; var reg=m==="reg";
+    $("tabLogin").setAttribute("aria-selected",String(!reg));
+    $("tabReg").setAttribute("aria-selected",String(reg));
+    $("nameField").hidden=!reg; $("confirmField").hidden=!reg; $("confirm").value="";
+    $("aTitle").textContent=reg?"Создать аккаунт":"Вход на сайт";
+    $("aSub").textContent=reg?"Пароль нужно ввести дважды, чтобы избежать опечатки.":"Войдите, чтобы открыть сайт дома «Домишко для старчишки».";
+    $("submit").textContent=reg?"Создать аккаунт":"Войти";
+    $("pass").autocomplete=reg?"new-password":"current-password";
+    clearErrors();
+  }
+  function clearErrors(){
+    ["nameErr","unameErr","passErr","confirmErr"].forEach(function(id){$(id).textContent=""});
+    ["name","uname","pass","confirm"].forEach(function(id){$(id).removeAttribute("aria-invalid")});
+    setStatus("");
+  }
+  function fieldError(id,t){ $(id).setAttribute("aria-invalid","true"); $(id+"Err").textContent=t; }
+  function setStatus(t,ok){ var s=$("status"); s.textContent=t; s.className="status"+(ok?" ok":""); }
+
+  function validate(){
+    clearErrors(); var ok=true;
+    var uname=$("uname").value.trim(), pass=$("pass").value;
+    if(mode==="reg" && $("name").value.trim().length<2){ fieldError("name","Введите имя (минимум 2 символа)."); ok=false; }
+    if(!uname){ fieldError("uname","Введите адрес электронной почты."); ok=false; }
+    else if(uname.indexOf("@")<0){ fieldError("uname","В адресе не хватает знака @. Пример: name@example.com"); ok=false; }
+    else if(!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(uname) || /\.\./.test(uname) || /^\./.test(uname) || /\.@/.test(uname)){ fieldError("uname","Неверный формат почты. Пример: name@example.com"); ok=false; }
+    if(!pass){ fieldError("pass","Введите пароль."); ok=false; }
+    else if(mode==="reg" && (pass.length<8 || !/\d/.test(pass) || !/[A-Za-zА-Яа-я]/.test(pass))){
+      fieldError("pass","Нужно минимум 8 символов, с буквами и цифрами."); ok=false;
+    }
+    if(mode==="reg" && pass){
+      var c=$("confirm").value;
+      if(!c){ fieldError("confirm","Повторите пароль в этом поле."); ok=false; }
+      else if(c!==pass){ fieldError("confirm","Пароли не совпадают. Введите тот же пароль, что и выше."); ok=false; }
+    }
+    return ok;
+  }
+  $("authForm").addEventListener("submit",async function(e){
+    e.preventDefault(); if(!validate()) return;
+    var btn=$("submit"); btn.disabled=true;
+    var uname=$("uname").value.trim().toLowerCase(), pass=$("pass").value;
+    try{
+      var all=await users();
+      if(mode==="reg"){
+        if(all[uname]){ fieldError("uname","Эта почта уже зарегистрирована. Попробуйте войти."); return; }
+        var s=salt(); all[uname]={name:$("name").value.trim(),salt:s,hash:await hash(pass,s)};
+        write(L(),USERS_KEY,all); login(uname,all[uname].name);
+      }else{
+        var u=all[uname];
+        if(!u || (await hash(pass,u.salt))!==u.hash){ setStatus("Неверная почта или пароль. Проверьте данные и повторите."); return; }
+        login(uname,u.name);
+      }
+    }finally{ btn.disabled=false; }
+  });
+  function login(uname,name){
+    cur={uname:uname,name:name}; write(S(),SESSION_KEY,cur);
+    $("authForm").reset(); setMode("login"); show("home");
+  }
+  function logout(){
+    remove(S(),SESSION_KEY); remove(L(),SESSION_KEY); cur=null; show("auth");
+  }
+  $("tabLogin").onclick=function(){setMode("login")};
+  $("tabReg").onclick=function(){setMode("reg")};
+  $("logout").onclick=logout;
+  $("toggle").onclick=function(){
+    var show=$("pass").type==="password"; $("pass").type=show?"text":"password"; $("confirm").type=$("pass").type;
+    this.textContent=show?"Скрыть":"Показать";
+  };
+
+
+
+
+  /* ---- Профиль сдачи старейшины в дом ---- */
+  function vkey(){ return "care_visits:"+cur.uname; }
+  function getVisits(){ return read(L(),vkey())||[]; }
+  function renderCabinet(){
+    $("hello").textContent="Здравствуйте, "+cur.name+"!";
+    $("who").textContent="Ваша почта: "+cur.uname+".";
+    var today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+    $("vdate").min=today.toISOString().slice(0,10);
+    var v=getVisits().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)}), ul=$("visitList");
+    ul.innerHTML=""; $("visitEmpty").hidden=v.length>0;
+    v.forEach(function(item){
+      var li=document.createElement("li"), sp=document.createElement("span"), d=document.createElement("button");
+      var dt=new Date(item.date+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+      sp.textContent=dt+", "+item.time+" — "+item.resident;
+      d.type="button"; d.className="del"; d.textContent="Отменить";
+      d.onclick=function(){ write(L(),vkey(),getVisits().filter(function(x){return x.id!==item.id})); renderCabinet(); };
+      li.appendChild(sp); li.appendChild(d); ul.appendChild(li);
+    });
+  }
+  $("visitForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var m=$("visitMsg"), r=$("resident").value.trim(), d=$("vdate").value, t=$("vtime").value;
+    m.className="msg";
+    if(r.length<2){ m.textContent="Укажите имя подопечного."; return; }
+    if(!d || d<$("vdate").min){ m.textContent="Выберите дату не раньше сегодняшней."; return; }
+    var a=getVisits();
+    if(a.some(function(x){return x.date===d&&x.time===t})){ m.textContent="Вы уже записаны на это время."; return; }
+    a.push({id:Date.now(),resident:r,date:d,time:t}); write(L(),vkey(),a);
+    $("visitForm").reset(); m.className="msg ok"; m.textContent="Готово, запись добавлена."; renderCabinet();
+  });
+
+
+
+  /* ---- че делает незнаю ---- */
+  cur=read(S(),SESSION_KEY)||read(L(),SESSION_KEY);
+  show(location.hash.slice(1)||"home");
+})();
+</script>
+</body>
+</html>
